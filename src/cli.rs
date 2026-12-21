@@ -571,7 +571,7 @@ fn is_solid_colour(image: &image::RgbImage) -> bool {
     }
     let mut min = [255u8; 3];
     let mut max = [0u8; 3];
-    for pixel in raw.chunks_exact(3) {
+    for pixel in raw.as_chunks::<3>().0 {
         for channel in 0..3 {
             min[channel] = min[channel].min(pixel[channel]);
             max[channel] = max[channel].max(pixel[channel]);

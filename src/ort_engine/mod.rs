@@ -1011,7 +1011,7 @@ fn local_contrast_detector_image(image: &RgbImage) -> RgbImage {
     luma.par_chunks_mut(width)
         .zip(raw.par_chunks(width * 3))
         .for_each(|(dst, src)| {
-            for (out, px) in dst.iter_mut().zip(src.chunks_exact(3)) {
+            for (out, px) in dst.iter_mut().zip(src.as_chunks::<3>().0) {
                 *out = luminance(&Rgb([px[0], px[1], px[2]]));
             }
         });
