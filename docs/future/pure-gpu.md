@@ -134,12 +134,12 @@ detect+recognize ≈ 55 ms = inference ~41 ms (det 8 + rec 33) + CPU glue
 
 If revisited, do not start with full interop. In rough order of value/risk:
 
-1. **INT8 recognizer (no residency).** TensorRT EP already supports it
-   (`with_int8` + a calibration table). INT8 sidesteps the fp16 overflow that
-   blocks the server models *and* speeds inference — the highest-leverage move for
-   the accuracy axis, and it shrinks the inference wall that bounds everything
-   else. Calibrate on a broad set of game frames; re-validate with labeled
-   captures in the private `eval\` submodule through `cargo run -- eval`.
+1. **A faster recognizer (no residency).** It shrinks the inference wall that
+   bounds everything else. INT8 versions of today's models aren't it: they were
+   measured and rejected on 2026-06-10, slower and less accurate
+   (`docs/performance.md`). Try INT8 again only when the base models change, and
+   re-validate with labeled captures in the private `eval\` submodule through
+   `cargo run -- eval`.
 2. **D3D shader downscale (no CUDA).** Render the captured texture to a 1920 target
    on the WGC device; read *that* back for the detector (4× less readback + kills
    the CPU resize), still reading full 4K for recognizer crops. No CUDA interop;
@@ -159,4 +159,4 @@ faster — but the payoff today is ~20% mean latency plus real wins in jitter an
 headroom, behind a full rewrite. It crosses the worth-it threshold when the models
 get dramatically faster (making CPU glue dominant) or when tail-latency / fps /
 game-CPU-contention become the explicit goal. Until then, the higher-leverage work
-is faster/lighter models (INT8, distillation) — not pipeline residency.
+is faster/lighter models (distillation, a new recognizer), not pipeline residency.
