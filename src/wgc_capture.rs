@@ -604,7 +604,12 @@ fn bgra_to_rgb(source: &[u8], width: usize, height: usize, row_pitch: usize) -> 
         .for_each(|(row, dst_row)| {
             let src_start = row * row_pitch;
             let src_row = &source[src_start..src_start + width * 4];
-            for (src, dst) in src_row.chunks_exact(4).zip(dst_row.chunks_exact_mut(3)) {
+            for (src, dst) in src_row
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .zip(dst_row.as_chunks_mut::<3>().0)
+            {
                 dst[0].write(src[2]);
                 dst[1].write(src[1]);
                 dst[2].write(src[0]);

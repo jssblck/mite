@@ -290,6 +290,9 @@ Notes for changes here:
   make `watch` usable, diagnosable, and testable.
 - Do not treat a fast average as sufficient for OCR work. Tail latency is what
   makes the overlay feel good or bad.
+- When timing a change, keep the old binary and run old and new in turn on an
+  idle GPU. Keep the GPU idle while TensorRT builds its engines too: load at that
+  moment skews the choices it caches, and every later timing with them.
 - Keep the lookup core runnable without a live window or GPU. This is what makes
   dictionary and segmentation work fast to test.
 - Prefer pure functions and unit tests for geometry, segmentation, scoring, and
@@ -342,8 +345,10 @@ invest when the touched area overlaps them.
    harnesses could eventually emit structured reports under `target\` for easier
    comparison.
 2. Keep pushing latency work through measured p95/p99 improvements. The next
-   likely useful steps from `docs/future/pure-gpu.md` are INT8 recognizer
-   exploration, D3D-side downscale, and avoiding full RGB materialization.
+   likely useful steps from `docs/future/pure-gpu.md` are D3D-side downscale and
+   avoiding full RGB materialization. INT8 models were measured and rejected on
+   2026-06-10 (`docs/performance.md`); don't retry them unless the base models
+   change.
 3. Consider a small smoke-test harness for CLI surfaces that do not require GPU
    assets, especially config generation, manifest validation, and window-selector
    parsing. This would catch command drift before live Windows testing.
