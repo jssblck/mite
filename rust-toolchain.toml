@@ -1,0 +1,5 @@
+# Pinned so a new Rust can't break the build on its own. 1.100 moves build output to
+# folders that ort-sys 2.0.0-rc.12 doesn't expect, so update ort before raising this.
+[toolchain]
+channel = "1.99.1"
+components = ["clippy", "rustfmt"]
